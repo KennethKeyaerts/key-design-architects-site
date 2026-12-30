@@ -412,42 +412,5 @@
         "description": "The design is currently being developed."
       }
     ]
-  },
-  "slug:rijwoning-sterrebeek": {
-    "image": "/images/hq/sterrebeek_01_voorgevel.jpg",
-    "images": [
-      "/images/hq/sterrebeek_01_voorgevel.jpg",
-      "/images/hq/sterrebeek_02_achtergevel.jpg",
-      "/images/hq/sterrebeek_03_gelijkvloers.jpg",
-      "/images/hq/sterrebeek_04_eerste_verdieping.jpg"
-    ],
-    "imageInfo": {
-      "/images/hq/sterrebeek_01_voorgevel.jpg": {
-        "caption": "Voorgevel, bestaande toestand",
-        "en": {
-          "caption": "Front facade, existing situation"
-        }
-      },
-      "/images/hq/sterrebeek_02_achtergevel.jpg": {
-        "caption": "Achtergevel, bestaande toestand",
-        "en": {
-          "caption": "Rear facade, existing situation"
-        }
-      },
-      "/images/hq/sterrebeek_03_gelijkvloers.jpg": {
-        "type": "render",
-        "caption": "Gelijkvloers",
-        "en": {
-          "caption": "Ground floor"
-        }
-      },
-      "/images/hq/sterrebeek_04_eerste_verdieping.jpg": {
-        "type": "render",
-        "caption": "Eerste verdieping",
-        "en": {
-          "caption": "First floor"
-        }
-      }
-    }
   }
 }
