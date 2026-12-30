@@ -172,7 +172,7 @@ function applyHq(p: Project): Project {
 // so everything entered in /beheerder always wins. Delete that file's contents ({}) to remove all examples.
 const isEmpty = (v: any) => v == null || v === '' || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
 function applyDemo(p: Project): Project {
-  const ov: any = (demoOverlay as any)[p.id];
+  const ov: any = (demoOverlay as any)[p.id] ?? (demoOverlay as any)['slug:' + (p.slug || slugify(p.title))];
   if (!ov) return p;
   const out: any = { ...p };
   for (const [k, v] of Object.entries(ov)) {
