@@ -41,6 +41,11 @@ const p = (path: string) => (en ? `/en${path}` : path);
           ['haalbaarheid', p('/haalbaarheid'), en ? 'Feasibility' : s('navFeasibility', 'Haalbaarheid')],
           ['regularisatie', p('/regularisatie'), en ? 'Regularisation' : s('navRegularisatie', 'Regularisatie')],
           ['kennis', en ? '/en/knowledge' : '/kennis', en ? 'Knowledge' : 'Kennis'],
+          ...(en ? [] : [
+            ['onderzoek', '/aankoopadvies', 'Aankoopadvies'],
+            ['regularisatie', '/stedenbouwkundig-attest', 'Stedenbouwkundig attest'],
+            ['pencil', '/zelfbouw', 'Zelfbouwers'],
+          ]),
           ['kenneth', p('/over-ons'), en ? 'About Kenneth' : s('navAbout', 'Over Kenneth')],
           ['contact', p('/contact'), 'Contact'],
         ].map(([icon, href, label]) => (

@@ -1,0 +1,131 @@
+---
+import FloatingDoodles from './FloatingDoodles.astro';
+import Layout from '../layouts/Layout.astro';
+import ArchitecturalMotifs from './ArchitecturalMotifs.astro';
+import DoodleIcon from './DoodleIcon.astro';
+
+// One template for the three advice pages (aankoopadvies, stedenbouwkundig attest,
+// zelfbouw). Same look as /regularisatie: intro, list, steps, FAQ, closing call to action.
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  crumb: string;
+  icon: 'onderzoek' | 'regularisatie' | 'pencil';
+  eyebrow: string;
+  h1: string;
+  intro: string;
+  listTitle: string;
+  list: string[];
+  stepsTitle: string;
+  steps: { title: string; text: string }[];
+  note?: string;
+  faqTitle: string;
+  faqs: { q: string; a: string }[];
+  related: { href: string; label: string }[];
+  ctaTitle: string;
+  ctaText: string;
+  ctaBtn: string;
+  ctaType: string;
+}
+const p = Astro.props;
+const siteUrl = 'https://www.keydesignarchitects.be';
+const jsonLd = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: p.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@type': 'Service',
+    name: p.h1,
+    serviceType: p.crumb,
+    provider: { '@type': 'ProfessionalService', name: 'Key-Design Architects', url: siteUrl },
+    areaServed: ['Lier', 'Antwerpen', 'Mechelen', 'Kempen', 'Vlaanderen'],
+    url: new URL(p.path, siteUrl).toString(),
+  },
+];
+---
+
+<Layout
+  title={p.title}
+  description={p.description}
+  path={p.path}
+  breadcrumbs={[{ name: p.crumb, url: p.path }]}
+  jsonLd={jsonLd}
+>
+  <section class="relative overflow-hidden py-14 sm:py-16 bg-sand-light isolate">
+    <FloatingDoodles seed={1} />
+    <ArchitecturalMotifs variant="c" />
+    <div class="container-page max-w-2xl">
+      <DoodleIcon name={p.icon} animate class="reveal w-14 h-14 sm:w-16 sm:h-16 text-terracotta mb-3" />
+      <span class="reveal text-xs font-bold uppercase tracking-wider text-terracotta">{p.eyebrow}</span>
+      <h1 class="reveal text-4xl sm:text-5xl font-bold text-earth-dark mt-2 leading-[1.1]">{p.h1}</h1>
+      <p class="reveal text-lg text-earth-muted mt-5 leading-relaxed" style="transition-delay:0.1s;">{p.intro}</p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white relative overflow-hidden isolate">
+    <FloatingDoodles seed={2} />
+    <div class="container-page max-w-2xl">
+      <h2 class="text-2xl font-bold text-earth-dark mb-4">{p.listTitle}</h2>
+      <ul class="space-y-2.5 text-earth-muted">
+        {p.list.map((item) => (
+          <li class="flex items-start gap-2.5">
+            <span class="text-terracotta font-bold mt-0.5">•</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+      {p.note && <p class="mt-5 text-sm text-earth-muted leading-relaxed">{p.note}</p>}
+    </div>
+  </section>
+
+  <section class="py-12 bg-sand-medium relative overflow-hidden isolate">
+    <FloatingDoodles seed={3} />
+    <div class="container-page max-w-2xl">
+      <h2 class="text-2xl font-bold text-earth-dark mb-6">{p.stepsTitle}</h2>
+      <ol class="space-y-6">
+        {p.steps.map((st, i) => (
+          <li class="flex gap-4">
+            <span class="badge-cartoon w-10 h-10 shrink-0 flex items-center justify-center font-bold text-earth-dark text-sm">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="font-bold text-earth-dark">{st.title}</h3>
+              <p class="text-sm text-earth-muted mt-1 leading-relaxed">{st.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white relative overflow-hidden isolate">
+    <div class="container-page max-w-2xl">
+      <h2 class="reveal text-2xl font-bold text-earth-dark mb-5">{p.faqTitle}</h2>
+      <div class="space-y-3">
+        {p.faqs.map((f) => (
+          <details class="reveal card-cartoon p-4 group">
+            <summary class="font-bold text-earth-dark cursor-pointer list-none flex justify-between gap-3">
+              <span>{f.q}</span><span class="text-terracotta" aria-hidden="true">+</span>
+            </summary>
+            <p class="mt-3 text-sm text-earth-muted leading-relaxed">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p class="reveal mt-6 text-sm text-earth-muted">
+        Ook handig:
+        {p.related.map((r, i) => (<><a href={r.href} class="text-terracotta underline">{r.label}</a>{i < p.related.length - 1 ? ', ' : '.'}</>))}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-earth-dark text-white relative overflow-hidden isolate">
+    <FloatingDoodles seed={4} />
+    <div class="container-page reveal text-center">
+      <h2 class="text-2xl sm:text-3xl font-bold max-w-xl mx-auto">{p.ctaTitle}</h2>
+      <p class="mt-3 text-stone-300 max-w-lg mx-auto">{p.ctaText}</p>
+      <a href={`/contact?type=${encodeURIComponent(p.ctaType)}`} class="btn-cartoon-primary inline-block mt-7 py-3.5 px-8 text-sm font-bold uppercase tracking-wider">
+        {p.ctaBtn} →
+      </a>
+    </div>
+  </section>
+</Layout>
