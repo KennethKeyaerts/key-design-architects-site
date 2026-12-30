@@ -97,6 +97,7 @@ export interface Project {
   starred?: boolean;
   order?: number;
   timeline?: TimelineStep[];
+  showTimeline?: boolean; // optional: false hides the journey section on the project page
   attributionNote?: string; // for projects designed by a different firm (e.g. experience gained during prior employment): rendered as a prominent, unmissable notice on the project's own page, never silently omitted
   en?: Record<string, any>; // English translations of this project's text fields, used by the /en/ pages
   role?: 'own' | 'collaborated'; // own = designed by Key-Design; collaborated = worked on it for another firm/employer (attributionNote explains)

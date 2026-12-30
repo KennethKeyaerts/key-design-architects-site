@@ -59,6 +59,21 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const input = 'w-full px-3 py-2 rounded-xl border border-sand-dark/60 focus:border-terracotta focus:outline-none text-sm bg-white';
 const lbl = 'block text-xs font-bold text-earth-dark mb-1';
 
+function Fold({ title, hint, children, open = false }: { title: string; hint?: string; children: React.ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="rounded-2xl bg-white border border-sand-dark/40 group">
+      <summary className="cursor-pointer select-none list-none p-5 flex items-center justify-between gap-4">
+        <span>
+          <span className="block font-serif text-base font-bold text-earth-dark">{title}</span>
+          {hint && <span className="block text-[11px] text-earth-muted mt-0.5">{hint}</span>}
+        </span>
+        <span className="text-terracotta text-sm font-bold group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
+      </summary>
+      <div className="px-5 pb-5 space-y-4">{children}</div>
+    </details>
+  );
+}
+
 function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl bg-white border border-sand-dark/40 p-5 space-y-4">
@@ -337,11 +352,11 @@ export default function ProjectsPanel({ projects, onChanged, slides = [], onSlid
             <div><label className={lbl}>Oppervlakte</label><input className={input} value={editing.area} onChange={(e) => set({ area: e.target.value })} placeholder="bv. 180 m²" /></div>
           </div>
           <div><label className={lbl}>Korte beschrijving (ook op de projectkaart)</label><textarea className={input} rows={3} value={editing.description} onChange={(e) => set({ description: e.target.value })} /></div>
-          <div><label className={lbl}>Concept / verhaal (optioneel)</label><textarea className={input} rows={4} value={editing.concept || ''} onChange={(e) => set({ concept: e.target.value })} /></div>
+          <div><label className={lbl}>Uitleg van het project (optioneel)</label><textarea className={input} rows={4} value={editing.concept || ''} onChange={(e) => set({ concept: e.target.value })} /></div>
           <div><label className={lbl}>Citaat (optioneel)</label><input className={input} value={editing.quote || ''} onChange={(e) => set({ quote: e.target.value })} /></div>
         </Card>
 
-        <Card title="2. Rol en fase" hint="Wees eerlijk over wie het project ontwierp. Bezoekers en de Orde van Architecten waarderen dat.">
+        <Card title="2. Fase en rol" hint="De fase is de voortgangsbalk bovenaan de projectpagina. De rol blijft zichtbaar, zodat het altijd duidelijk is wie het project ontwierp.">
           <div>
             <label className={lbl}>Wat is jouw rol bij dit project?</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -365,27 +380,6 @@ export default function ProjectsPanel({ projects, onChanged, slides = [], onSlid
             </div>
           )}
           <div>
-            <label className={lbl}>Wat was jouw bijdrage aan dit project?</label>
-            <p className="text-[11px] text-earth-muted mb-2">Klik aan wat van toepassing is. Dit verschijnt als labels op de projectpagina. Zo hoef je nergens te beweren dat je het ontwierp als dat niet zo is.</p>
-            <div className="flex flex-wrap gap-2">
-              {CONTRIBUTION_PRESETS.map((c) => {
-                const on = (editing.contributions || []).some((x: any) => x.nl === c.nl);
-                return (
-                  <button type="button" key={c.nl}
-                    onClick={() => set({ contributions: on ? editing.contributions.filter((x: any) => x.nl !== c.nl) : [...(editing.contributions || []), c] })}
-                    className={`py-1.5 px-3 rounded-full border-2 text-[11px] font-bold ${on ? 'border-terracotta bg-terracotta text-white' : 'border-earth-dark bg-white text-earth-dark'}`}>
-                    {on ? '✓ ' : '+ '}{c.nl}
-                  </button>
-                );
-              })}
-              {(editing.contributions || []).filter((x: any) => !CONTRIBUTION_PRESETS.some((c) => c.nl === x.nl)).map((x: any) => (
-                <button type="button" key={x.nl} onClick={() => set({ contributions: editing.contributions.filter((y: any) => y.nl !== x.nl) })}
-                  className="py-1.5 px-3 rounded-full border-2 border-terracotta bg-terracotta text-white text-[11px] font-bold">✓ {x.nl} ✕</button>
-              ))}
-            </div>
-            <CustomContribution onAdd={(c) => set({ contributions: [...(editing.contributions || []), c] })} />
-          </div>
-          <div>
             <label className={lbl}>In welke fase zit dit project?</label>
             <select className={input} value={editing.phase || ''} onChange={(e) => set({ phase: e.target.value })}>
               <option value="">Geen fase tonen</option>
@@ -393,45 +387,13 @@ export default function ProjectsPanel({ projects, onChanged, slides = [], onSlid
             </select>
             <p className="text-[11px] text-earth-muted mt-1">De fase verschijnt als label op de projectkaart en als voortgangsbalk op de projectpagina.</p>
           </div>
-          <div>
-            <label className={lbl}>Extra toelichting bij de status (optioneel)</label>
-            <textarea className={input} rows={2} value={editing.statusNote || ''} onChange={(e) => set({ statusNote: e.target.value })} placeholder="bv. Dit is een haalbaarheidsstudie, nog niet uitgevoerd." />
-          </div>
         </Card>
 
-        <Card title="3. Foto's" hint="Upload zoveel foto's als je wilt, ook meerdere tegelijk. De eerste foto is de hoofdfoto. Alles wordt scherp bewaard en voor elk scherm automatisch verkleind.">
+        <Card title="3. Foto's en beelden" hint="Upload zoveel foto's als je wilt, ook meerdere tegelijk. De eerste foto is de hoofdfoto. Alles wordt scherp bewaard en voor elk scherm automatisch verkleind.">
           <ImageListField label="Alle foto's van dit project" values={gallery} onChange={(v) => set({ gallery: v })} />
         </Card>
 
-        <Card title="3b. Label en onderschrift per foto" hint="Duid aan wat een foto toont (werffoto, oplevering, 3D-beeld, plan, schets) en voeg eventueel een onderschrift toe. Het label verschijnt op de foto, bezoekers kunnen op de projectpagina filteren op label.">
-          {gallery.length === 0 && <p className="text-xs text-earth-muted">Voeg eerst foto's toe.</p>}
-          <div className="space-y-3">
-            {gallery.map((g, i) => {
-              const tooLong = g.length > 600;
-              const inf = (editing.imageInfo || {})[g] || {};
-              const setInf = (patch: any) => set({ imageInfo: { ...(editing.imageInfo || {}), [g]: { ...inf, ...patch, en: { ...(inf.en || {}), ...(patch.en || {}) } } } });
-              return (
-                <div key={g + i} className="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-3 rounded-xl border border-sand-dark/50 bg-sand-light/50 p-3">
-                  <Preview value={g} alt="" className="w-full aspect-[4/3] object-cover rounded-lg" />
-                  {tooLong ? (
-                    <p className="text-[11px] text-earth-muted self-center">Deze foto is een oude opslag. Upload ze opnieuw hierboven om er een label aan te geven.</p>
-                  ) : (
-                    <div className="space-y-2 min-w-0">
-                      <select className={input} value={inf.type || ''} onChange={(e) => setInf({ type: e.target.value })}>
-                        <option value="">Geen label</option>
-                        {IMAGE_TYPES.map((t) => <option key={t.key} value={t.key}>{t.nl}</option>)}
-                      </select>
-                      <input className={input} value={inf.caption || ''} onChange={(e) => setInf({ caption: e.target.value })} placeholder="Onderschrift (optioneel)" />
-                      <input className={input} value={inf.en?.caption || ''} onChange={(e) => setInf({ en: { caption: e.target.value } })} placeholder="Engels onderschrift (optioneel)" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card title="3c. Schema's, schetsen en axonometrieën" hint="Deze komen onder de titel in een zone waar bezoekers links en rechts door kunnen vegen. Gebruik ze om te tonen hoe het project in elkaar zit: een axonometrie, een doorsnede, een schema van de indeling. Houd per project dezelfde stijl aan. Exporteer ze met transparante achtergrond (PNG, WebP of SVG): de site neemt dan zijn eigen achtergrond over. Een JPEG heeft altijd een witte achtergrond.">
+        <Card title="4. Schema's en schetsen" hint="Deze komen onder de titel in een zone waar bezoekers links en rechts door kunnen vegen. Gebruik ze om te tonen hoe het project in elkaar zit: een axonometrie, een doorsnede, een schema van de indeling. Houd per project dezelfde stijl aan. Exporteer ze met transparante achtergrond (PNG, WebP of SVG): de site neemt dan zijn eigen achtergrond over. Een JPEG heeft altijd een witte achtergrond.">
           <div className="space-y-4">
             {(editing.schemas || []).map((sc: any, i: number) => {
               const list = editing.schemas as any[];
@@ -460,7 +422,125 @@ export default function ProjectsPanel({ projects, onChanged, slides = [], onSlid
           </button>
         </Card>
 
-        <Card title="4. Opbouw van de projectpagina" hint="Bouw de pagina zoals jij wilt: voeg koppen, tekst, foto's en citaten toe in de volgorde die je wilt. Laat dit leeg voor de standaardindeling (tekst, daarna alle foto's).">
+        <Card title="5. Specificaties" hint="Staan op de projectpagina naast de uitleg. Bijvoorbeeld bouwheer, programma, budget.">
+          <div>
+            <label className={lbl}>Gegevens (bv. Bouwheer, Programma, Budget)</label>
+            <div className="space-y-2">
+              {specs.map(([k, v], i) => (
+                <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <input className={input} value={k} placeholder="Naam" onChange={(e) => { const n = [...specs]; n[i] = [e.target.value, v]; set({ specs: Object.fromEntries(n) }); }} />
+                  <input className={input} value={v} placeholder="Waarde" onChange={(e) => { const n = [...specs]; n[i] = [k, e.target.value]; set({ specs: Object.fromEntries(n) }); }} />
+                  <button type="button" className="text-red-500 px-2" onClick={() => set({ specs: Object.fromEntries(specs.filter((_, x) => x !== i)) })}>✕</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => set({ specs: { ...(editing.specs || {}), [`Nieuw ${specs.length + 1}`]: '' } })} className="text-xs font-bold text-terracotta">+ Gegeven toevoegen</button>
+            </div>
+          </div>
+        </Card>
+
+        <Card title="6. Traject (optioneel)" hint="Niet elk project heeft al een traject. Vink aan om het op de projectpagina te tonen.">
+          <label className="flex items-center gap-3 text-sm font-semibold text-earth-dark cursor-pointer">
+            <input type="checkbox" className="h-4 w-4 accent-[#C86A4B]" checked={editing.showTimeline !== undefined ? !!editing.showTimeline : timeline.length > 0} onChange={(e) => set({ showTimeline: e.target.checked })} />
+            Traject tonen op de projectpagina
+          </label>
+          {(editing.showTimeline !== undefined ? !!editing.showTimeline : timeline.length > 0) && (<>
+          <div className="space-y-3">
+            {timeline.map((st, i) => (
+              <div key={st.id || i} className="rounded-xl border border-sand-dark/50 bg-sand-light/50 p-3 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-terracotta">
+                  <span>Stap {i + 1}</span>
+                  <span className="flex gap-2 text-sm normal-case">
+                    <button type="button" onClick={() => moveStep(i, -1)} disabled={i === 0} className="disabled:opacity-30">↑</button>
+                    <button type="button" onClick={() => moveStep(i, 1)} disabled={i === timeline.length - 1} className="disabled:opacity-30">↓</button>
+                    <button type="button" onClick={() => set({ timeline: timeline.filter((_, k) => k !== i) })} className="text-red-500">✕</button>
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select className={input} value={st.phase || ''} onChange={(e) => updateStep(i, { phase: e.target.value })}>
+                    <option value="">Fase…</option>
+                    {PHASES.map((p) => <option key={p.key} value={p.nl}>{p.nl}</option>)}
+                  </select>
+                  <input className={input} value={st.title || ''} onChange={(e) => updateStep(i, { title: e.target.value })} placeholder="Titel van de stap" />
+                  <input className={input} value={st.date || ''} onChange={(e) => updateStep(i, { date: e.target.value })} placeholder="Datum, bv. maart 2025" />
+                </div>
+                <textarea className={input} rows={2} value={st.description || ''} onChange={(e) => updateStep(i, { description: e.target.value })} placeholder="Wat gebeurde er in deze stap?" />
+                <input className={input} value={st.en?.title || ''} onChange={(e) => updateStep(i, { en: { ...(st.en || {}), title: e.target.value } })} placeholder="Engelse titel (optioneel)" />
+                <textarea className={input} rows={2} value={st.en?.description || ''} onChange={(e) => updateStep(i, { en: { ...(st.en || {}), description: e.target.value } })} placeholder="Engelse beschrijving (optioneel)" />
+                <ImagePicker label="Foto's bij deze stap" images={gallery} value={st.images || []} multiple onChange={(v: string[]) => updateStep(i, { images: v })} />
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={() => set({ timeline: [...timeline, { id: uid(), phase: '', title: '', date: '', description: '', images: [] }] })}
+            className="py-1.5 px-3 rounded-full border-2 border-earth-dark text-[11px] font-bold uppercase tracking-wider bg-white hover:bg-sand-medium">
+            + Stap toevoegen
+          </button>
+        </>)}
+        </Card>
+
+        <Fold title="Extra (optioneel)" hint="Bijdrage, materialen, toelichting bij de status, labels per foto, pagina-opbouw en Engelse versie.">
+          <Fold title="Wat was jouw bijdrage?">
+          <div>
+            <label className={lbl}>Wat was jouw bijdrage aan dit project?</label>
+            <p className="text-[11px] text-earth-muted mb-2">Klik aan wat van toepassing is. Dit verschijnt als labels op de projectpagina. Zo hoef je nergens te beweren dat je het ontwierp als dat niet zo is.</p>
+            <div className="flex flex-wrap gap-2">
+              {CONTRIBUTION_PRESETS.map((c) => {
+                const on = (editing.contributions || []).some((x: any) => x.nl === c.nl);
+                return (
+                  <button type="button" key={c.nl}
+                    onClick={() => set({ contributions: on ? editing.contributions.filter((x: any) => x.nl !== c.nl) : [...(editing.contributions || []), c] })}
+                    className={`py-1.5 px-3 rounded-full border-2 text-[11px] font-bold ${on ? 'border-terracotta bg-terracotta text-white' : 'border-earth-dark bg-white text-earth-dark'}`}>
+                    {on ? '✓ ' : '+ '}{c.nl}
+                  </button>
+                );
+              })}
+              {(editing.contributions || []).filter((x: any) => !CONTRIBUTION_PRESETS.some((c) => c.nl === x.nl)).map((x: any) => (
+                <button type="button" key={x.nl} onClick={() => set({ contributions: editing.contributions.filter((y: any) => y.nl !== x.nl) })}
+                  className="py-1.5 px-3 rounded-full border-2 border-terracotta bg-terracotta text-white text-[11px] font-bold">✓ {x.nl} ✕</button>
+              ))}
+            </div>
+            <CustomContribution onAdd={(c) => set({ contributions: [...(editing.contributions || []), c] })} />
+          </div>
+          </Fold>
+          <Fold title="Materialen">
+          <div>
+            <label className={lbl}>Materialen (één per regel)</label>
+            <textarea className={input} rows={3} value={(editing.materials || []).join('\n')} onChange={(e) => set({ materials: e.target.value.split('\n') })} />
+          </div>
+          </Fold>
+          <Fold title="Toelichting bij de status">
+          <div>
+            <label className={lbl}>Extra toelichting bij de status (optioneel)</label>
+            <textarea className={input} rows={2} value={editing.statusNote || ''} onChange={(e) => set({ statusNote: e.target.value })} placeholder="bv. Dit is een haalbaarheidsstudie, nog niet uitgevoerd." />
+          </div>
+          </Fold>
+<Fold title="Label en onderschrift per foto" hint="Duid aan wat een foto toont (werffoto, oplevering, 3D-beeld, plan, schets) en voeg eventueel een onderschrift toe. Het label verschijnt op de foto, bezoekers kunnen op de projectpagina filteren op label.">
+          {gallery.length === 0 && <p className="text-xs text-earth-muted">Voeg eerst foto's toe.</p>}
+          <div className="space-y-3">
+            {gallery.map((g, i) => {
+              const tooLong = g.length > 600;
+              const inf = (editing.imageInfo || {})[g] || {};
+              const setInf = (patch: any) => set({ imageInfo: { ...(editing.imageInfo || {}), [g]: { ...inf, ...patch, en: { ...(inf.en || {}), ...(patch.en || {}) } } } });
+              return (
+                <div key={g + i} className="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-3 rounded-xl border border-sand-dark/50 bg-sand-light/50 p-3">
+                  <Preview value={g} alt="" className="w-full aspect-[4/3] object-cover rounded-lg" />
+                  {tooLong ? (
+                    <p className="text-[11px] text-earth-muted self-center">Deze foto is een oude opslag. Upload ze opnieuw hierboven om er een label aan te geven.</p>
+                  ) : (
+                    <div className="space-y-2 min-w-0">
+                      <select className={input} value={inf.type || ''} onChange={(e) => setInf({ type: e.target.value })}>
+                        <option value="">Geen label</option>
+                        {IMAGE_TYPES.map((t) => <option key={t.key} value={t.key}>{t.nl}</option>)}
+                      </select>
+                      <input className={input} value={inf.caption || ''} onChange={(e) => setInf({ caption: e.target.value })} placeholder="Onderschrift (optioneel)" />
+                      <input className={input} value={inf.en?.caption || ''} onChange={(e) => setInf({ en: { caption: e.target.value } })} placeholder="Engels onderschrift (optioneel)" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Fold>
+<Fold title="Opbouw van de projectpagina (geavanceerd)" hint="Bouw de pagina zoals jij wilt: voeg koppen, tekst, foto's en citaten toe in de volgorde die je wilt. Laat dit leeg voor de standaardindeling (tekst, daarna alle foto's).">
           <div className="space-y-3">
             {blocks.map((b, i) => (
               <div key={b.id} className="rounded-xl border border-sand-dark/50 bg-sand-light/50 p-3 space-y-2">
@@ -511,69 +591,16 @@ export default function ProjectsPanel({ projects, onChanged, slides = [], onSlid
               </button>
             ))}
           </div>
-        </Card>
-
-        <Card title="5. Tijdlijn" hint="Toon het traject van het project in stappen, met foto's per stap (bv. voorstudie, vergunning, werf, oplevering).">
-          <div className="space-y-3">
-            {timeline.map((st, i) => (
-              <div key={st.id || i} className="rounded-xl border border-sand-dark/50 bg-sand-light/50 p-3 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-terracotta">
-                  <span>Stap {i + 1}</span>
-                  <span className="flex gap-2 text-sm normal-case">
-                    <button type="button" onClick={() => moveStep(i, -1)} disabled={i === 0} className="disabled:opacity-30">↑</button>
-                    <button type="button" onClick={() => moveStep(i, 1)} disabled={i === timeline.length - 1} className="disabled:opacity-30">↓</button>
-                    <button type="button" onClick={() => set({ timeline: timeline.filter((_, k) => k !== i) })} className="text-red-500">✕</button>
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select className={input} value={st.phase || ''} onChange={(e) => updateStep(i, { phase: e.target.value })}>
-                    <option value="">Fase…</option>
-                    {PHASES.map((p) => <option key={p.key} value={p.nl}>{p.nl}</option>)}
-                  </select>
-                  <input className={input} value={st.title || ''} onChange={(e) => updateStep(i, { title: e.target.value })} placeholder="Titel van de stap" />
-                  <input className={input} value={st.date || ''} onChange={(e) => updateStep(i, { date: e.target.value })} placeholder="Datum, bv. maart 2025" />
-                </div>
-                <textarea className={input} rows={2} value={st.description || ''} onChange={(e) => updateStep(i, { description: e.target.value })} placeholder="Wat gebeurde er in deze stap?" />
-                <input className={input} value={st.en?.title || ''} onChange={(e) => updateStep(i, { en: { ...(st.en || {}), title: e.target.value } })} placeholder="Engelse titel (optioneel)" />
-                <textarea className={input} rows={2} value={st.en?.description || ''} onChange={(e) => updateStep(i, { en: { ...(st.en || {}), description: e.target.value } })} placeholder="Engelse beschrijving (optioneel)" />
-                <ImagePicker label="Foto's bij deze stap" images={gallery} value={st.images || []} multiple onChange={(v: string[]) => updateStep(i, { images: v })} />
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={() => set({ timeline: [...timeline, { id: uid(), phase: '', title: '', date: '', description: '', images: [] }] })}
-            className="py-1.5 px-3 rounded-full border-2 border-earth-dark text-[11px] font-bold uppercase tracking-wider bg-white hover:bg-sand-medium">
-            + Stap toevoegen
-          </button>
-        </Card>
-
-        <Card title="6. Materialen en gegevens (optioneel)">
-          <div>
-            <label className={lbl}>Materialen (één per regel)</label>
-            <textarea className={input} rows={3} value={(editing.materials || []).join('\n')} onChange={(e) => set({ materials: e.target.value.split('\n') })} />
-          </div>
-          <div>
-            <label className={lbl}>Gegevens (bv. Bouwheer, Fase, Budget)</label>
-            <div className="space-y-2">
-              {specs.map(([k, v], i) => (
-                <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-                  <input className={input} value={k} placeholder="Naam" onChange={(e) => { const n = [...specs]; n[i] = [e.target.value, v]; set({ specs: Object.fromEntries(n) }); }} />
-                  <input className={input} value={v} placeholder="Waarde" onChange={(e) => { const n = [...specs]; n[i] = [k, e.target.value]; set({ specs: Object.fromEntries(n) }); }} />
-                  <button type="button" className="text-red-500 px-2" onClick={() => set({ specs: Object.fromEntries(specs.filter((_, x) => x !== i)) })}>✕</button>
-                </div>
-              ))}
-              <button type="button" onClick={() => set({ specs: { ...(editing.specs || {}), [`Nieuw ${specs.length + 1}`]: '' } })} className="text-xs font-bold text-terracotta">+ Gegeven toevoegen</button>
-            </div>
-          </div>
-        </Card>
-
-        <Card title="7. Engelse versie (optioneel)" hint="Leeg laten = de Engelse pagina toont de Nederlandse tekst.">
+        </Fold>
+<Fold title="Engelse versie (optioneel)" hint="Leeg laten = de Engelse pagina toont de Nederlandse tekst.">
           <div><label className={lbl}>Korte beschrijving</label><textarea className={input} rows={3} value={editing.en?.description || ''} onChange={(e) => setEn({ description: e.target.value })} /></div>
           <div><label className={lbl}>Concept / verhaal</label><textarea className={input} rows={3} value={editing.en?.concept || ''} onChange={(e) => setEn({ concept: e.target.value })} /></div>
           <div><label className={lbl}>Locatie</label><input className={input} value={editing.en?.location || ''} onChange={(e) => setEn({ location: e.target.value })} /></div>
           <div><label className={lbl}>Citaat</label><input className={input} value={editing.en?.quote || ''} onChange={(e) => setEn({ quote: e.target.value })} /></div>
           {editing.role === 'collaborated' && <div><label className={lbl}>Toelichting over de rol</label><textarea className={input} rows={3} value={editing.en?.attributionNote || ''} onChange={(e) => setEn({ attributionNote: e.target.value })} /></div>}
           {editing.statusNote && <div><label className={lbl}>Toelichting bij de status</label><textarea className={input} rows={2} value={editing.en?.statusNote || ''} onChange={(e) => setEn({ statusNote: e.target.value })} /></div>}
-        </Card>
+        </Fold>
+        </Fold>
 
 
         <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-sand-dark/40 px-6 py-3 flex items-center gap-4 z-30">
